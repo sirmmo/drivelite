@@ -35,6 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The container image includes `git` (about 3 MB) so one image covers all
   three backends.
 
+### Fixed
+
+- The `linux/arm64` container image now ships an ARM64 binary instead of an
+  amd64 binary ([#10](https://github.com/sirmmo/drivelite/issues/10)).
+
 ### Security
 
 - **Dotfiles are now refused outright, not merely hidden from listings.** Any

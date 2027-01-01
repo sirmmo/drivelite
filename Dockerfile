@@ -13,8 +13,8 @@ COPY internal ./internal
 
 # Static binary: the runtime stage has no libc.
 ENV CGO_ENABLED=0
-ARG TARGETOS=linux
-ARG TARGETARCH=amd64
+ARG TARGETOS
+ARG TARGETARCH
 ARG VERSION=dev
 RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /out/drivelite .

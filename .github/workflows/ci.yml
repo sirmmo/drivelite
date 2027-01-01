@@ -93,8 +93,17 @@ jobs:
           done
 
   docker:
-    name: Docker image smoke test
-    runs-on: ubuntu-latest
+    name: Docker image smoke test (${{ matrix.arch }})
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+            machine: Advanced Micro Devices X86-64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            machine: AArch64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
 
@@ -104,11 +113,18 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          platforms: linux/${{ matrix.arch }}
           push: false
           load: true
           tags: drivelite:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=ci-${{ matrix.arch }}
+          cache-to: type=gha,scope=ci-${{ matrix.arch }},mode=max
+
+      - name: Verify the drivelite binary architecture
+        run: |
+          # Emulation can let a binary for the wrong architecture pass the smoke test.
+          docker run --rm --entrypoint cat drivelite:ci /usr/local/bin/drivelite > "$RUNNER_TEMP/drivelite"
+          LC_ALL=C readelf -h "$RUNNER_TEMP/drivelite" | grep -E 'Machine: +${{ matrix.machine }}$'
 
       - name: Run the container and exercise it
         run: |
